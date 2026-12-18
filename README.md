@@ -10,6 +10,8 @@
 ![Competition](https://img.shields.io/badge/HETIC-2026-29253e)
 
 - **[Live demo](https://aivietnam-aio-felixdoit.github.io/KillSwitch/)** runs in your browser without an account.
+- **[Video demo on YouTube](https://youtu.be/L7_zLQ9t-G8)** follows a founder from conflicting customer feedback to a pricing experiment.
+- **[Devpost submission](https://devpost.com/software/killswitch-m3sjbt)** includes the project story and gallery.
 - **[Open the app](docs/index.html)** by downloading the repository, extracting it and opening docs/index.html.
 - **[Review the decision flow](docs/06-decision.png)** to see the founder checkpoint.
 - **[Inspect the model](engine.mjs)** to see every training example and decision rule.
