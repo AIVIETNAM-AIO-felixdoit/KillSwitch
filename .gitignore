@@ -1,0 +1,7 @@
+video/
+submission/
+*.log
+.env*
+node_modules/
+__pycache__/
+*.zip
