@@ -1,3 +1,6 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "./Workspace.tsx";
 * {
   box-sizing: border-box;
 }
@@ -674,3 +677,5 @@ article p {
     transition: none !important;
   }
 }
+
+@media(prefers-reduced-motion:no-preference){.node{transition:box-shadow .4s,background .4s}.wires .fail{animation:flow 2s linear infinite}@keyframes flow{to{stroke-dashoffset:-42}}}

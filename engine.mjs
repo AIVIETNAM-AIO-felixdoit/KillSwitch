@@ -145,5 +145,4 @@ const sample = {
     "Hosting quote — Variable costs depend on usage.",
   ].map(classify),
 };
-if (typeof module !== "undefined")
-  module.exports = { sample, downstream, audit, classify, topics };
+export { sample, downstream, audit, classify, topics, edges, classes };

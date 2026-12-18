@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { sample, classify, audit, downstream } = require("../engine");
+const { sample, classify, audit, downstream } = require("../engine.mjs");
 for (let [s, t, side] of [
   ["We paid a deposit", 2, 0],
   ["I cancelled after one week", 4, 1],

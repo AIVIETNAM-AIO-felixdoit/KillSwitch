@@ -4,15 +4,15 @@
 
 **KillSwitch helps founders test a business assumption against customer evidence before committing to a build.**
 
-![JavaScript](https://img.shields.io/badge/JavaScript-browser-6944df)
+![React](https://img.shields.io/badge/React-TypeScript-6944df)
 ![Offline](https://img.shields.io/badge/inference-offline-087b59)
 ![Tests](https://img.shields.io/badge/logic_tests-15_passing-3850ad)
 ![Competition](https://img.shields.io/badge/HETIC-2026-29253e)
 
 - **[Live demo](https://aivietnam-aio-felixdoit.github.io/KillSwitch/)** runs in your browser without an account.
-- **[Open the app](index.html)** by downloading the repository, extracting it and double-clicking index.html.
+- **[Open the app](docs/index.html)** by downloading the repository, extracting it and opening docs/index.html.
 - **[Review the decision flow](docs/06-decision.png)** to see the founder checkpoint.
-- **[Inspect the model](engine.js)** to see every training example and decision rule.
+- **[Inspect the model](engine.mjs)** to see every training example and decision rule.
 - Built during **[AI Agents for Founders Challenge](https://ai-agents-founders-hetic-26.devpost.com/)**, December 2026.
 
 ## Why a founder would use it
@@ -48,7 +48,7 @@ flowchart TD
  I --> J[Download JSON]
 ```
 
-[engine.js](engine.js) learns class centroids from small, bundled English examples. A normalized word-count vector is compared to each centroid by dot product. Low scores and near ties abstain. Explicit negative phrases can override the stance. [app.js](app.js) constructs six hypotheses from project fields, prioritizes the first at-risk topic, pairs conflicting sources and suggests a test using a topic template and the first objection. [style.css](style.css) adapts the canvas to a compact mobile list.
+[engine.mjs](engine.mjs) learns class centroids from small, bundled English examples. A normalized word-count vector is compared to each centroid by dot product. Low scores and near ties abstain. Explicit negative phrases can override the stance. [Workspace.tsx](Workspace.tsx) renders the React map and searchable evidence library. Tailwind utilities lay out the search and stance controls. [app.js](app.js) constructs six hypotheses from project fields, prioritizes the first at-risk topic, pairs conflicting sources and suggests a test using a topic template and the first objection. [style.css](style.css) adapts the canvas to a compact mobile list.
 
 The policy counts notes, not people. Two supporting notes with no challenge give **Supported**. Challenges equal to or greater than support give **At risk** if at least one challenge exists. Support ahead of a nonzero challenge count gives **Mixed**. The remaining cases are **Unproven**. These labels are review prompts.
 
@@ -59,13 +59,13 @@ The policy counts notes, not people. Two supporting notes with no challenge give
 
 ## Setup and checks
 
-No build, account, API key, environment variables or runtime dependencies. A current Chrome browser supports the tested flow. For a consistent local storage origin, run the following from the extracted folder with Python 3 and open [localhost](http://127.0.0.1:8080).
+The bundled offline version in docs/index.html needs no installation, API key or account. A current Chrome browser supports the tested flow. For a consistent local storage origin, run the following from the extracted folder with Python 3 and open [localhost](http://127.0.0.1:8080).
 
 ```sh
-python -m http.server 8080 --bind 127.0.0.1
+python -m http.server 8080 --directory docs --bind 127.0.0.1
 ```
 
-To run the optional unit checks with Node.js 22, use `node --test`. The 15 passing checks cover 12 short classification examples, pricing review, conflict handling and graph traversal. They are regression checks, not an accuracy estimate. Chrome checks exercised the complete flow, export, persistence, input escaping, duplicate notes and five viewport sizes.
+To develop from source, use Node.js 22.23 or newer and npm. Run `npm ci`, then `npm run dev` for Vite. Run `npm test` for regression checks. `npm run build` checks TypeScript and bundles the site into docs/index.html for GitHub Pages. The 15 passing checks cover 12 short classification examples, pricing review, conflict handling and graph traversal. They are regression checks, not an accuracy estimate. Chrome checks exercised the complete flow, export, persistence, input escaping, duplicate notes and five viewport sizes.
 
 ## Time-Saved Report
 
@@ -85,4 +85,4 @@ Next we would test label agreement and timed reviews with founders, then let tea
 
 ## Components
 
-The app uses native HTML, CSS, JavaScript, inline vector icons and system fonts. The classifier, synthetic examples and interface are bundled here. No external model downloads, libraries, templates or paid services are needed to run it. The README badges are served by Shields.io. The browser UI uses no remote assets.
+React and React DOM (MIT) render the workspace. Vite (MIT), TypeScript (Apache-2.0) and Tailwind CSS (MIT) provide the build and styling toolchain. See package-lock.json for versions. The app uses inline vector icons and system fonts. The classifier, synthetic examples and interface are bundled here. No external model downloads, templates or paid services are needed to run it. The README badges are served by Shields.io. The browser UI uses no remote assets.

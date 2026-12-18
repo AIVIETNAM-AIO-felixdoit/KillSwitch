@@ -1,34 +1,21 @@
+import {
+  sample,
+  topics,
+  classes,
+  classify,
+  downstream,
+  audit,
+} from "./engine.mjs";
+import { icons } from "./icons";
+import { paint } from "./Workspace";
 const $ = (s) => document.querySelector(s),
   esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-const icons = {
-  map: "M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM4 14h6v6H4z",
-  book: "M4 4h13v16H4zM8 4v16M20 6v12",
-  flask: "M9 3h6M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8",
-  target: "M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l9-9m-4 0v4h4",
-  box: "M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4l9 5",
-  wallet: "M20 8V6H5a2 2 0 0 1 0-4h12v4M3 4v14q0 2 2 2h15V8M21 11h-6v5h6z",
-  users:
-    "M11 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M1 20v-2q0-4 6-4t6 4v2M15 5q6 3 0 6m1 4q6 0 6 5",
-  repeat: "M3 11q0-6 6-6h11l-3-3m3 3-3 3M21 13q0 6-6 6H4l3 3m-3-3 3-3",
-  chart: "M4 3v17h17M8 15l5-6 3 3 5-7M16 5h5v5",
-  file: "M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5",
-  layers: "M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
-  down: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
-  arrow: "M4 12h16m-6-6 6 6-6 6",
-  fit: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
-  spark: "M10 3q0 9 8 10-8 1-8 9-1-8-8-9 7-1 8-10M19 2v6m-3-3h6",
-};
 const icon = (k) =>
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
   icons[k] +
   '"/></svg>';
-const title = (i) => topics[i]?.[0] || "Unassigned",
-  glyph = (i) =>
-    icon(["target", "box", "wallet", "users", "repeat", "chart"][i]);
-const states = ["Supported", "Mixed", "At risk", "Unproven"],
-  color = (s) => states.indexOf(s);
-const badge = (s) => '<span class="badge c' + color(s) + '">' + s + "</span>";
+const title = (i) => topics[i]?.[0] || "Unassigned";
 let data = structuredClone(sample),
   tab = 0,
   sel = 2,
@@ -156,147 +143,6 @@ const options = (arr, n) =>
         "</option>",
     )
     .join("");
-function source(n, j) {
-  return (
-    '<button class="source" data-act="source" data-i="' +
-    j +
-    '"><small><b class="c' +
-    [0, 2, 3, 3][n.side] +
-    '">' +
-    (classes[n.side]?.[0] || "Set aside") +
-    "</b>Source " +
-    String(j + 1).padStart(2, "0") +
-    " ↗</small>" +
-    esc(n.text) +
-    "</button>"
-  );
-}
-function panel() {
-  const { counts, state, total } = audit(data.notes, sel);
-  return (
-    '<aside><div class="row"><small>Assumption 0' +
-    (sel + 1) +
-    "</small>" +
-    badge(state) +
-    "</div><h2>" +
-    title(sel) +
-    "</h2><p>" +
-    esc(claims()[sel]) +
-    '</p><div class="insight">' +
-    icon("spark") +
-    "<div><b>Counterargument</b><br>" +
-    risk(sel) +
-    '</div></div><div class="row"><h3>Evidence (' +
-    total +
-    ')</h3><button data-act="add">＋ Add</button></div><div class="sources">' +
-    (data.notes
-      .map((n, j) => (n.t === sel && n.side !== 3 ? source(n, j) : ""))
-      .join("") ||
-      "<p>No active sources. Add a note or review the evidence library.</p>") +
-    '</div><div class="bottom"><button class="wide" data-act="sim">' +
-    icon("repeat") +
-    (sim ? "End simulation" : "Simulate failure") +
-    '</button><button class="wide primary" data-act="test">' +
-    icon("flask") +
-    "Design experiment</button></div></aside>"
-  );
-}
-const coords = [
-  [155, 112],
-  [155, 320],
-  [665, 112],
-  [155, 528],
-  [665, 320],
-  [665, 528],
-];
-function board() {
-  let affected = sim ? downstream(sel) : [];
-  let wires = coords
-    .map(
-      ([x, y], i) =>
-        '<path class="' +
-        (i === sel ? "on" : "") +
-        '" d="M410 320 C' +
-        (x < 410 ? 268 : 552) +
-        " 320 " +
-        (x < 410 ? 370 : 450) +
-        " " +
-        y +
-        " " +
-        x +
-        " " +
-        y +
-        '"/>',
-    )
-    .join("");
-  if (sim)
-    wires += edges
-      .filter(([a]) => a === sel || affected.includes(a))
-      .map(
-        ([a, b]) =>
-          '<path class="fail" d="M' +
-          coords[a].join(" ") +
-          " L" +
-          coords[b].join(" ") +
-          '"/>',
-      )
-      .join("");
-  return (
-    '<section class="board"><div class="legend">' +
-    states
-      .map((s) => '<small class="c' + color(s) + '">' + s + "</small>")
-      .join("") +
-    '</div><div class="viewport"><div class="graph"><svg class="wires" viewBox="0 0 820 640">' +
-    wires +
-    '</svg><button class="core" data-act="info"><span>' +
-    icon("layers") +
-    "</span>" +
-    esc(data.name) +
-    "<small>Startup idea</small></button>" +
-    coords
-      .map(([x, y], i) => {
-        let { state, total } = audit(data.notes, i),
-          flag = sim && (i === sel || affected.includes(i));
-        return (
-          '<button class="node ' +
-          (sel === i ? "selected " : "") +
-          (flag ? "flag" : "") +
-          '" style="left:' +
-          x +
-          "px;top:" +
-          y +
-          'px" data-act="select" data-i="' +
-          i +
-          '"><small><span>' +
-          glyph(i) +
-          "</span>0" +
-          (i + 1) +
-          "</small><b>" +
-          title(i) +
-          '</b><div class="row">' +
-          (flag
-            ? '<b class="c2">' + (sel === i ? "Failed" : "Revisit") + "</b>"
-            : badge(state)) +
-          "<small>" +
-          icon("file") +
-          total +
-          "</small></div></button>"
-        );
-      })
-      .join("") +
-    '</div></div><div class="tools"><button data-act="minus" aria-label="Zoom out">−</button><small id="scale"></small><button data-act="plus" aria-label="Zoom in">+</button><button data-act="fit" aria-label="Fit map">' +
-    icon("fit") +
-    "</button></div>" +
-    (sim
-      ? '<div class="warning">If ' +
-        title(sel).toLowerCase() +
-        " fails, revisit " +
-        (affected.map(title).join(", ") || "the business model") +
-        ".</div>"
-      : '<small class="local">● &nbsp; On-device analysis</small>') +
-    "</section>"
-  );
-}
 function fit() {
   let v = $(".viewport"),
     g = $(".graph");
@@ -311,81 +157,20 @@ function fit() {
 }
 window.onresize = fit;
 function render() {
-  $("nav").innerHTML = ["Assumption map", "Evidence", "Experiments"]
-    .map(
-      (v, i) =>
-        '<button class="' +
-        (tab === i ? "active" : "") +
-        '" data-act="tab" data-i="' +
-        i +
-        '">' +
-        icon(["map", "book", "flask"][i]) +
-        v +
-        (i === 1 && data.notes.some((n) => n.t === 6)
-          ? " (" + data.notes.filter((n) => n.t === 6).length + " unassigned)"
-          : "") +
-        "</button>",
-    )
-    .join("");
-  let top =
-    '<div class="top"><div><div class="name"><h1>' +
-    esc(data.name) +
-    "</h1>" +
-    (data.sample ? "<small>Sample project</small>" : "") +
-    "</div><p>" +
-    esc(data.idea) +
-    '</p></div><div><button data-act="info">' +
-    icon("layers") +
-    ' Project details</button><button class="dark" data-act="decision">' +
-    (data.decision ? "View decision" : "Make decision") +
-    icon("arrow") +
-    "</button></div></div>";
-  let content =
-    tab === 0
-      ? '<div class="layout">' + board() + panel() + "</div>"
-      : tab === 1
-        ? '<article><div class="row"><h2>Evidence library</h2><button data-act="add">＋ Add evidence</button></div><p>Open any source to correct its topic or interpretation. Set-aside notes are excluded from the map.</p><select id="filter" aria-label="Filter sources">' +
-          options(
-            [...topics.map((t) => t[0]), "Unassigned", "All topics"],
-            filter,
-          ) +
-          "</select>" +
-          data.notes
-            .map((n, j) =>
-              filter === 7 || n.t === filter
-                ? '<div class="entry"><b>' +
-                  title(n.t) +
-                  "</b>" +
-                  source(n, j) +
-                  "</div>"
-                : "",
-            )
-            .join("") +
-          "</article>"
-        : "<article><h2>Experiments</h2><p>Pick a test before you decide. Targets are editable examples.</p>" +
-          topics
-            .map(
-              (_, i) =>
-                '<div class="experiment"><h3>' +
-                title(i) +
-                "</h3><p>" +
-                esc(data.tests?.[i]?.method || plan(i)) +
-                "</p><b>" +
-                esc(data.tests?.[i]?.goal || "") +
-                '</b><button data-act="test" data-i="' +
-                i +
-                '">' +
-                (data.tests?.[i] ? "Edit test" : "Design experiment") +
-                "</button></div>",
-            )
-            .join("") +
-          "</article>";
-  $("main").innerHTML = top + content;
-  if ($("#filter"))
-    $("#filter").onchange = (e) => {
-      filter = +e.target.value;
+  paint({
+    data,
+    tab,
+    sel,
+    sim,
+    claims: claims(),
+    risk,
+    plan,
+    filter,
+    onFilter: (value) => {
+      filter = value;
       render();
-    };
+    },
+  });
   fit();
   save();
 }

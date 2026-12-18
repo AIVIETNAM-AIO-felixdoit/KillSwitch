@@ -5,3 +5,4 @@ submission/
 node_modules/
 __pycache__/
 *.zip
+dist/
